@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: http://127.0.0.1:*; media-src http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Swarm</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1 class="brand"><img src="logo-still.svg" alt="">Media Swarm</h1>
+  <nav aria-label="Pages"><button id="to-discover" class="quiet">Discover</button><button id="to-library" class="quiet">Library</button><button id="to-home" class="quiet">Downloads</button><button id="to-addons" class="quiet">Add-ons</button></nav>
+  <button id="open-settings" class="quiet">Settings</button>
+</header>
+
+<div id="update-bar" class="update-bar" role="status" hidden>
+  <div class="update-bar-copy">
+    <span id="update-bar-text"></span>
+    <span id="update-bar-progress" class="update-progress" hidden><i></i></span>
+  </div>
+  <div class="update-bar-actions">
+    <button id="update-bar-action" type="button" class="primary">Download update</button>
+    <button id="update-bar-notes" type="button" class="quiet" hidden>Release notes</button>
+    <button id="update-bar-later" type="button" class="quiet">Later</button>
+  </div>
+</div>
+
+<main id="discover" hidden>
+  <form id="discover-form" class="add">
+    <label for="discover-text" class="hidden">Search, or paste a magnet link</label>
+    <input id="discover-text" type="text" autocomplete="off" spellcheck="false" maxlength="65536" placeholder="Search films, shows and music, or paste a magnet link">
+    <button class="primary" type="submit">Search</button>
+    <button id="discover-clear" type="button" hidden>Clear</button>
+  </form>
+  <div class="discover-bar">
+    <div id="discover-kinds" role="group" aria-label="Show"></div>
+    <div id="discover-filters" class="discover-filters">
+      <label class="hidden" for="discover-sort">Sort catalog</label>
+      <select id="discover-sort" aria-label="Catalog sort">
+        <option value="top">Popular</option>
+        <option value="year">New</option>
+        <option value="imdbRating">Featured</option>
+      </select>
+      <label class="hidden" for="discover-genre">Genre</label>
+      <select id="discover-genre" aria-label="Genre">
+        <option value="">All genres</option>
+        <option value="Action">Action</option>
+        <option value="Adventure">Adventure</option>
+        <option value="Animation">Animation</option>
+        <option value="Comedy">Comedy</option>
+        <option value="Crime">Crime</option>
+        <option value="Documentary">Documentary</option>
+        <option value="Drama">Drama</option>
+        <option value="Family">Family</option>
+        <option value="Fantasy">Fantasy</option>
+        <option value="Horror">Horror</option>
+        <option value="Mystery">Mystery</option>
+        <option value="Romance">Romance</option>
+        <option value="Sci-Fi">Sci-Fi</option>
+        <option value="Thriller">Thriller</option>
+        <option value="War">War</option>
+        <option value="Western">Western</option>
+      </select>
+    </div>
+    <button id="open-sources" type="button" class="quiet">Sources</button>
+  </div>
+  <div id="discover-looking" class="looking" role="status" hidden><img src="logo-moving.svg" alt=""><p></p></div>
+  <p id="discover-status" class="muted" role="status" hidden></p>
+  <div id="discover-shelves"></div>
+  <div id="addon-results" hidden></div>
+  <p class="small-print">Searches Torrentio providers, any custom websites you add in Sources, the Internet Archive, Cinemeta and your add-ons.</p>
+</main>
+
+<main id="found" hidden>
+  <button id="found-back" class="quiet back">Back to Discover</button>
+  <div class="title-head">
+    <div id="found-art" class="art"></div>
+    <div><h2 id="found-name"></h2><p id="found-about" class="title-about"></p><p id="found-overview" class="title-overview"></p><p id="found-rights" class="muted"></p>
+      <div class="title-actions"><button id="found-play" class="primary">Play</button><button id="found-download">Download</button><button id="found-watchlist" type="button">+ Watchlist</button><button id="found-owned">Open in library</button><button id="found-addons" hidden>Streams from add-ons</button></div>
+      <div id="found-elsewhere" hidden><p>There is no version of this here that is free to share. JustWatch lists the services that have it, and opens in your browser.</p><button id="found-where" class="primary">See where to watch</button></div>
+      <div id="found-wait" class="looking" role="status" hidden><img src="logo-moving.svg" alt=""><p></p></div></div>
+  </div>
+  <div id="found-looking" class="looking" role="status" hidden><img src="logo-moving.svg" alt=""><p>Comparing versions</p></div>
+  <p id="found-problem" class="problem" role="status" hidden></p>
+  <div id="found-seasons" role="group" aria-label="Season"></div>
+  <div id="found-lists"></div>
+</main>
+
+<main id="addons" hidden>
+  <form id="addon-form" class="add">
+    <label for="addon-address" class="hidden">Address of a Stremio add-on</label>
+    <input id="addon-address" type="text" autocomplete="off" spellcheck="false" maxlength="16384" placeholder="Paste the address of any Stremio add-on">
+    <button class="primary" type="submit">Look</button>
+  </form>
+  <p class="addon-import muted">Already have some? <button id="addon-file" type="button" class="quiet">Import a list or export</button><button id="addon-folder" type="button" class="quiet">Import a folder</button><input id="addon-files" type="file" accept=".json,.txt,.url,.html,.htm,.md,.csv" multiple hidden></p>
+  <p id="addon-error" class="problem" role="alert"></p>
+  <div id="addon-offer"></div>
+  <div id="addon-tabs" role="group" aria-label="Show"><button class="quiet" data-tab="browse">Browse</button><button class="quiet" data-tab="installed">Installed</button><button class="quiet" data-tab="community">Community</button></div>
+  <div id="addon-browse"></div>
+  <div id="addon-installed" hidden></div>
+  <div id="addon-community" hidden>
+    <div class="addon-find"><label class="hidden" for="addon-find">Find a community add-on</label><input id="addon-find" type="text" spellcheck="false" placeholder="Find a community add-on">
+      <label class="hidden" for="addon-offers">Kind</label><select id="addon-offers"><option value="">Everything</option><option value="streams">Streams</option><option value="catalogues">Catalogues</option><option value="subtitles">Subtitles</option></select>
+      <label class="tick"><input id="addon-adult" type="checkbox"><span>Show adult add-ons</span></label></div>
+    <p id="addon-community-status" class="muted" role="status"></p>
+    <ul id="addon-community-list" class="addon-list"></ul>
+  </div>
+</main>
+
+<main id="addon-list" hidden>
+  <button id="addon-list-back" class="quiet back">Back to add-ons</button>
+  <div class="shelf-head"><h2 id="addon-list-name"></h2><p id="addon-list-from" class="muted"></p><label id="addon-genre-box"><span class="hidden">Genre</span><select id="addon-genre"></select></label></div>
+  <div id="addon-list-cards" class="grid"></div>
+  <p id="addon-list-status" class="muted" role="status"></p>
+  <button id="addon-list-more" hidden>Show more</button>
+</main>
+
+<main id="addon-title" hidden>
+  <button id="addon-title-back" class="quiet back">Back</button>
+  <div class="title-head">
+    <div id="addon-title-art" class="art"></div>
+    <div><h2 id="addon-title-name"></h2><p id="addon-title-about" class="title-about"></p><p id="addon-title-overview" class="title-overview"></p><p id="addon-title-people" class="muted"></p>
+      <div id="addon-wait" class="looking" role="status" hidden><img src="logo-moving.svg" alt=""><p></p></div></div>
+  </div>
+  <p id="addon-title-status" role="status"></p>
+  <div id="addon-seasons" role="group" aria-label="Season"></div>
+  <div id="addon-streams"></div>
+</main>
+
+<main id="library" hidden>
+  <p id="library-problem" class="problem" role="status" hidden></p>
+  <p id="library-empty" class="empty" hidden><img src="logo-still.svg" alt=""><strong>Your library is empty</strong>Films, shows and music appear here as soon as you download something.<button id="library-add" class="primary">Find something</button></p>
+  <section id="next" aria-labelledby="next-title" hidden><h2 id="next-title">Continue watching</h2><ul id="next-list"></ul></section>
+  <section id="recent-streamed" aria-labelledby="recent-title" hidden><h2 id="recent-title">Recently streamed</h2><ul id="recent-list"></ul></section>
+  <section id="watchlist-shelf" aria-labelledby="watchlist-title" hidden><h2 id="watchlist-title">Watchlist</h2><div id="watchlist-grid" class="grid"></div></section>
+  <div id="library-tools" hidden><div id="kinds" role="group" aria-label="Show"></div>
+    <label class="hidden" for="find">Find in your library</label><input id="find" type="text" placeholder="Find in your library" spellcheck="false">
+    <label class="hidden" for="sort">Sort by</label><select id="sort"><option value="added">Recently added</option><option value="title">Title</option><option value="year">Year</option></select></div>
+  <section id="playlists-shelf" aria-label="Playlists" hidden></section>
+  <div id="shelves"></div>
+</main>
+
+<main id="title" hidden>
+  <div id="title-backdrop" aria-hidden="true"></div>
+  <button id="title-back" class="quiet back">Back to library</button>
+  <div class="title-head">
+    <div id="title-art" class="art"></div>
+    <div><h2 id="title-name"></h2><p id="title-about" class="title-about"></p><p id="title-overview" class="title-overview"></p>
+      <div class="title-actions"><button id="title-play" class="primary"></button><button id="title-play-next" type="button" hidden>Play next</button><button id="title-queue" type="button" hidden>+ Now playing</button><button id="title-playlist" type="button" hidden>+ Playlist</button><button id="title-seen"></button><button id="title-change" class="quiet">Change artwork</button><button id="title-folder" class="quiet">Open folder</button></div></div>
+  </div>
+  <div id="title-seasons" role="group" aria-label="Season"></div>
+  <div id="title-files"></div>
+</main>
+
+<main id="home" hidden>
+  <form id="add-form" class="add">
+    <label for="link" class="hidden">Magnet link or torrent link</label>
+    <input id="link" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a magnet link or torrent link">
+    <button id="look" class="primary" type="submit">Add</button>
+    <button id="pick" type="button">Choose file</button>
+    <input id="file" type="file" accept=".torrent,application/x-bittorrent" hidden>
+  </form>
+  <div id="looking" class="looking" role="status" hidden><img src="logo-moving.svg" alt=""><p></p></div>
+  <section aria-labelledby="list-title">
+    <h2 id="list-title">Downloads</h2>
+    <p id="empty" class="empty" hidden><img id="empty-logo" src="logo-still.svg" alt=""><strong>Drop a .torrent file here</strong>or paste a link above. You will see what is inside before anything downloads.</p>
+    <ul id="list" class="list"></ul>
+  </section>
+</main>
+
+<main id="chooser" hidden>
+  <button id="back" class="quiet back">Back to downloads</button>
+  <h2 id="chooser-title"></h2>
+  <div class="columns">
+    <form id="details" class="details">
+      <fieldset class="types"><legend>What is it?</legend>
+        <label><input type="radio" name="type" value="movie"><span>Movie</span></label>
+        <label><input type="radio" name="type" value="tv"><span>TV</span></label>
+        <label><input type="radio" name="type" value="music"><span>Music</span></label>
+        <label><input type="radio" name="type" value="other"><span>Other</span></label>
+      </fieldset>
+      <div id="names" class="names"></div>
+      <div class="save-to"><span>Saves to</span><output id="destination"></output><button id="change-folder" type="button">Change folder</button></div>
+    </form>
+    <section class="files" aria-label="Files in this torrent">
+      <label class="all"><input id="all" type="checkbox"><span id="all-text">All files</span></label>
+      <div id="groups"></div>
+    </section>
+  </div>
+  <footer class="actions"><p id="total" role="status"></p><button id="play-now">Play</button><button id="download" class="primary">Download</button></footer>
+</main>
+
+<div id="tv-bar" class="tv-bar" role="group" aria-label="Playing on the TV" hidden>
+  <img id="tv-bar-logo" src="logo-still.svg" alt=""><button id="tv-bar-open" class="quiet"><strong></strong><span></span></button><span id="tv-bar-clock" class="clock"></span><button id="tv-bar-toggle">Pause</button><button id="tv-bar-stop">Stop</button>
+</div>
+
+<div id="mini-bar" class="mini-bar" role="region" aria-label="Now playing" hidden>
+  <button id="mini-open" type="button" class="mini-info" title="Open full player">
+    <img id="mini-cover" src="logo-moving.svg" alt="">
+    <span class="mini-text"><strong id="mini-title"></strong><span id="mini-sub" class="muted">Now playing</span></span>
+  </button>
+  <div class="mini-controls">
+    <button id="mini-prev" type="button" class="icon-btn icon-btn-sm" aria-label="Previous" title="Previous">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="7" width="3.5" height="18" rx="1.75" fill="#C89BFF"/><path d="M24.5 7.5 L12 14.8 Q10.5 16 12 17.2 L24.5 24.5 Q26.5 25.6 26.5 23.3 L26.5 8.7 Q26.5 6.4 24.5 7.5 Z" fill="#A862FF"/></svg>
+    </button>
+    <button id="mini-toggle" type="button" class="icon-btn icon-btn-sm" aria-label="Pause" title="Play / Pause">
+      <img class="icon-play" src="logo-moving.svg" alt="" hidden>
+      <svg class="icon-pause" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="6.5" height="20" rx="3" fill="#C89BFF"/><rect x="18.5" y="6" width="6.5" height="20" rx="3" fill="#A862FF"/></svg>
+    </button>
+    <button id="mini-next" type="button" class="icon-btn icon-btn-sm" aria-label="Next" title="Next">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7.5 7.5 L20 14.8 Q21.5 16 20 17.2 L7.5 24.5 Q5.5 25.6 5.5 23.3 L5.5 8.7 Q5.5 6.4 7.5 7.5 Z" fill="#A862FF"/><rect x="22.5" y="7" width="3.5" height="18" rx="1.75" fill="#C89BFF"/></svg>
+    </button>
+    <button id="mini-stop" type="button" class="icon-btn icon-btn-sm" aria-label="Stop" title="Stop playback">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="7" width="18" height="18" rx="4.5" fill="#A862FF"/></svg>
+    </button>
+  </div>
+  <div class="mini-progress">
+    <input id="mini-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position">
+    <span id="mini-clock" class="clock">0:00</span>
+  </div>
+  <div class="mini-right">
+    <button id="mini-queue" type="button" class="icon-btn icon-btn-sm queue-icon-btn" aria-label="Now Playing Queue" title="Now Playing Queue">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="7" cy="9.5" r="1.9" fill="#F5EBFF"/><rect x="12" y="8" width="14" height="3" rx="1.5" fill="#C89BFF"/><circle cx="7" cy="16" r="1.9" fill="#F5EBFF"/><rect x="12" y="14.5" width="14" height="3" rx="1.5" fill="#A862FF"/><circle cx="7" cy="22.5" r="1.9" fill="#F5EBFF"/><rect x="12" y="21" width="10" height="3" rx="1.5" fill="#C89BFF"/></svg>
+      <span id="mini-queue-count" class="queue-badge" hidden></span>
+    </button>
+    <input id="mini-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+  </div>
+</div>
+
+<div id="player" class="player" hidden>
+  <video id="video" preload="auto" crossorigin="anonymous"></video>
+  <canvas id="visualizer" class="visualizer" hidden></canvas>
+  <div id="player-music" class="player-music" hidden><img id="music-cover" alt="" hidden><img id="music-logo" src="logo-still.svg" alt=""><p></p></div>
+  <div id="player-tv" class="player-tv" hidden><img id="tv-cover" alt="" hidden><img id="tv-logo" src="logo-still.svg" alt=""><p id="tv-title"></p><p id="tv-line" class="tv-line" role="status"></p></div>
+  <div id="player-wait" class="player-wait" role="status" hidden><img src="logo-moving.svg" alt=""><p></p></div>
+  <div id="up-next" class="up-next" hidden><span class="muted">Up next</span><strong id="up-next-title"></strong><div class="up-next-actions"><button id="up-next-play" type="button" class="primary">Play now</button><button id="up-next-dismiss" type="button" class="quiet">Dismiss</button></div></div>
+  <div id="source-picker" class="source-picker" hidden><div class="source-picker-head"><strong>Switch source</strong><button id="source-picker-close" type="button" class="quiet">Close</button></div><ul id="source-picker-list"></ul></div>
+  <div class="player-top"><button id="player-close" class="quiet">Back</button><h2 id="player-title"></h2><span id="player-stats" class="player-stats muted" hidden></span></div>
+  <div class="player-bottom">
+    <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position">
+    <div class="player-row">
+      <div class="player-transport">
+        <button id="play-prev" type="button" class="icon-btn" aria-label="Previous" title="Previous (P)" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-prev" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D4AEFF"/><stop offset="55%" stop-color="#A862FF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><rect x="6" y="7" width="3.5" height="18" rx="1.75" fill="url(#ms-g-prev)"/><path d="M24.5 7.5 L12 14.8 Q10.5 16 12 17.2 L24.5 24.5 Q26.5 25.6 26.5 23.3 L26.5 8.7 Q26.5 6.4 24.5 7.5 Z" fill="url(#ms-g-prev)"/><circle cx="21" cy="14" r="1.2" fill="#F5EBFF"/><circle cx="17.5" cy="18.5" r="0.9" fill="#DEC2FF"/></svg>
+        </button>
+        <button id="toggle" type="button" class="icon-btn icon-btn-play" aria-label="Pause" title="Play / Pause (Space)">
+          <img class="icon-play" src="logo-moving.svg" alt="" hidden>
+          <svg class="icon-pause" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-pause" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="55%" stop-color="#A862FF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><rect x="7" y="6" width="6.5" height="20" rx="3" fill="url(#ms-g-pause)"/><rect x="18.5" y="6" width="6.5" height="20" rx="3" fill="url(#ms-g-pause)"/><circle cx="10.2" cy="11.5" r="1.2" fill="#F5EBFF"/><circle cx="21.8" cy="18.5" r="1.1" fill="#F5EBFF"/><circle cx="15.8" cy="8.5" r="0.8" fill="#DEC2FF"/></svg>
+        </button>
+        <button id="play-stop" type="button" class="icon-btn" aria-label="Stop" title="Stop">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-stop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D4AEFF"/><stop offset="55%" stop-color="#A862FF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><rect x="7" y="7" width="18" height="18" rx="4.5" fill="url(#ms-g-stop)"/><circle cx="12.5" cy="12.5" r="1.2" fill="#F5EBFF"/><circle cx="19.5" cy="18.5" r="0.95" fill="#DEC2FF"/><circle cx="20.5" cy="11.5" r="0.8" fill="#F5EBFF"/></svg>
+        </button>
+        <button id="play-next" type="button" class="icon-btn" aria-label="Next" title="Next (N)" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-next" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D4AEFF"/><stop offset="55%" stop-color="#A862FF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><path d="M7.5 7.5 L20 14.8 Q21.5 16 20 17.2 L7.5 24.5 Q5.5 25.6 5.5 23.3 L5.5 8.7 Q5.5 6.4 7.5 7.5 Z" fill="url(#ms-g-next)"/><rect x="22.5" y="7" width="3.5" height="18" rx="1.75" fill="url(#ms-g-next)"/><circle cx="11" cy="14" r="1.2" fill="#F5EBFF"/><circle cx="14.5" cy="18.5" r="0.9" fill="#DEC2FF"/></svg>
+        </button>
+        <button id="player-queue" type="button" class="icon-btn queue-icon-btn" aria-label="Now Playing Queue" title="Now Playing Queue" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-queue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="55%" stop-color="#A862FF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><circle cx="7" cy="9.5" r="2" fill="#F5EBFF"/><rect x="12" y="8" width="14" height="3" rx="1.5" fill="url(#ms-g-queue)"/><circle cx="7" cy="16" r="2" fill="#F5EBFF"/><rect x="12" y="14.5" width="14" height="3" rx="1.5" fill="url(#ms-g-queue)"/><circle cx="7" cy="22.5" r="2" fill="#F5EBFF"/><rect x="12" y="21" width="10" height="3" rx="1.5" fill="url(#ms-g-queue)"/></svg>
+          <span id="player-queue-count" class="queue-badge" hidden></span>
+        </button>
+        <div id="volume-box" class="volume volume-inline">
+          <button id="volume-mute" type="button" class="icon-btn icon-btn-sm" aria-label="Mute" title="Mute / Unmute (M)">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-vol" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="100%" stop-color="#9B55FF"/></linearGradient></defs><path d="M5 12.5 H10.5 L17 7.5 Q18.5 6.5 18.5 8.3 V23.7 Q18.5 25.5 17 24.5 L10.5 19.5 H5 Q3.5 19.5 3.5 18 V14 Q3.5 12.5 5 12.5 Z" fill="url(#ms-g-vol)"/><path class="vol-waves" d="M21.5 11.8 Q24.5 16 21.5 20.2 M24.5 8.5 Q29.2 16 24.5 23.5" fill="none" stroke="#D4AEFF" stroke-width="2.2" stroke-linecap="round"/><path class="vol-x" d="M22 12.5 L28 19.5 M28 12.5 L22 19.5" fill="none" stroke="#F0A58C" stroke-width="2.2" stroke-linecap="round" hidden/></svg>
+          </button>
+          <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+        </div>
+        <button id="start-over" type="button" class="quiet" hidden>Start over</button>
+        <button id="tv-stop" type="button" class="quiet" hidden>Stop TV</button>
+      </div>
+      <span id="clock" class="clock"></span>
+      <div class="player-extras">
+        <button id="viz-toggle" type="button" class="icon-btn" aria-label="Visualizer" title="Visualizer (V)" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-viz" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="100%" stop-color="#9B55FF"/></linearGradient></defs><rect x="5" y="15" width="3.5" height="10" rx="1.75" fill="url(#ms-g-viz)"/><rect x="11" y="9" width="3.5" height="16" rx="1.75" fill="url(#ms-g-viz)"/><rect x="17" y="12" width="3.5" height="13" rx="1.75" fill="url(#ms-g-viz)"/><rect x="23" y="7" width="3.5" height="18" rx="1.75" fill="url(#ms-g-viz)"/><circle cx="12.7" cy="6" r="1.2" fill="#F5EBFF"/><circle cx="24.7" cy="4.5" r="1" fill="#DEC2FF"/></svg>
+        </button>
+        <div id="viz-sliders" class="viz-sliders" hidden>
+          <label id="viz-sens-box" class="viz-slider-row" title="Visualizer sensitivity"><span>Sens</span><input id="viz-sens" type="range" min="0.2" max="2" step="0.05" value="0.75" aria-label="Visualizer sensitivity"></label>
+          <label id="viz-glow-box" class="viz-slider-row" title="Visualizer bloom / glow"><span>Glow</span><input id="viz-glow" type="range" min="0" max="1" step="0.05" value="0.45" aria-label="Visualizer bloom and glow"></label>
+        </div>
+        <button id="switch-source" type="button" class="quiet" hidden>Sources</button>
+        <label id="speed-box" class="volume speed-box"><span>Speed</span><select id="playback-speed" aria-label="Playback speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+        <label id="audio-box" class="volume" hidden><span>Audio</span><select id="audio-tracks"></select></label>
+        <label class="volume" hidden><span>Subtitles</span><select id="subtitles"></select></label><span id="sub-sync-box" class="sub-sync" hidden><button id="sub-sync-minus" type="button" class="quiet" title="Subtitles earlier (-0.5s)">-0.5s</button><span id="sub-sync-val">0s</span><button id="sub-sync-plus" type="button" class="quiet" title="Subtitles later (+0.5s)">+0.5s</button></span><input id="subtitle-file" type="file" accept=".srt,.vtt,.ass,.ssa,.sub" aria-label="Subtitle file" hidden>
+        <button id="to-tv" type="button" class="icon-btn" aria-label="Play on TV" title="Play on TV">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-cast" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="100%" stop-color="#9B55FF"/></linearGradient></defs><path d="M5 10.5 V8.5 Q5 6.5 7 6.5 H25 Q27 6.5 27 8.5 V23.5 Q27 25.5 25 25.5 H19" fill="none" stroke="url(#ms-g-cast)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 21.5 A4 4 0 0 1 9 25.5 M5 16.5 A9 9 0 0 1 14 25.5" fill="none" stroke="#D4AEFF" stroke-width="2.3" stroke-linecap="round"/><circle cx="6.2" cy="24.3" r="1.8" fill="#F5EBFF"/><circle cx="22.5" cy="11" r="1.1" fill="#F5EBFF"/></svg>
+        </button>
+        <button id="full" type="button" class="icon-btn" aria-label="Full screen" title="Full screen (F)">
+          <svg class="icon-full-enter" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ms-g-full" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="100%" stop-color="#9B55FF"/></linearGradient></defs><path d="M6 12 V7.5 Q6 6 7.5 6 H12 M20 6 H24.5 Q26 6 26 7.5 V12 M26 20 V24.5 Q26 26 24.5 26 H20 M12 26 H7.5 Q6 26 6 24.5 V20" fill="none" stroke="url(#ms-g-full)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="1.3" fill="#F5EBFF"/><circle cx="10.5" cy="10.5" r="0.8" fill="#DEC2FF"/></svg>
+          <svg class="icon-full-exit" viewBox="0 0 32 32" aria-hidden="true" hidden><path d="M12 6 V10.5 Q12 12 10.5 12 H6 M26 12 H21.5 Q20 12 20 10.5 V6 M20 26 V21.5 Q20 20 21.5 20 H26 M6 20 H10.5 Q12 20 12 21.5 V26" fill="none" stroke="#D4AEFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="16" r="1.3" fill="#F5EBFF"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" id="settings-form">
+    <h2 id="settings-title">Settings</h2>
+    <div class="setting"><span class="setting-name">Library folder</span><output id="settings-folder"></output><button id="settings-change" type="button">Change folder</button></div>
+    <div class="setting"><label for="down-limit">Download speed limit</label><span class="unit"><input id="down-limit" type="number" min="0.1" step="0.1" placeholder="No limit"> MB/s</span></div>
+    <div class="setting"><label for="up-limit">Upload speed limit</label><span class="unit"><input id="up-limit" type="number" min="0.1" step="0.1" placeholder="No limit"> MB/s</span></div>
+    <div class="setting"><label for="ratio">After finishing</label><select id="ratio">
+      <option value="0">Stop sharing right away</option><option value="0.5">Share back half the size</option><option value="1">Share back the same amount</option><option value="2">Share back twice the size</option><option value="none">Keep sharing until I stop it</option></select></div>
+    <label class="tick setting-tick"><input id="online-artwork" type="checkbox"><span>Find posters and descriptions online<small>Only titles, artists and years are sent, to Cinemeta for films and shows and MusicBrainz for music. Discover gets its posters this way too.</small></span></label>
+    <label class="tick setting-tick"><input id="delete-after-stream" type="checkbox"><span>Remove streamed files after watching<small>Play streams and cleans up when you close the player; Download keeps files in your library.</small></span></label>
+    <label class="tick setting-tick"><input id="tone-map" type="checkbox"><span>Convert HDR for this monitor<small>For films in HDR or Dolby Vision that look washed out on an ordinary (SDR) monitor. They are converted while they play, which uses the graphics card. Leave it off on an HDR monitor. TVs always get the original.</small></span></label>
+    <label class="tick setting-tick"><input id="save-torrent-files" type="checkbox"><span>Save .torrent files to a folder<small>Keeps a named copy of each .torrent file so you can track or seed it in any client.</small></span></label>
+    <div id="settings-torrent-folder-row" class="setting"><span class="setting-name">Torrent files folder</span><output id="settings-torrent-folder"></output><button id="settings-torrent-folder-change" type="button">Change folder</button></div>
+    <div id="settings-defaults-row" class="setting" hidden><span class="setting-name">Windows default apps</span><output id="settings-defaults-status">Not registered</output><button id="settings-defaults-btn" type="button">Set as default</button></div>
+    <section id="settings-updates" class="settings-updates" aria-labelledby="settings-updates-title" hidden>
+      <div class="sources-section-head">
+        <h3 id="settings-updates-title">Updates</h3>
+        <span id="update-version" class="muted"></span>
+      </div>
+      <p id="update-pane-text" class="muted">Media Swarm checks GitHub Releases for new versions automatically.</p>
+      <span id="update-pane-progress" class="update-progress" hidden><i></i></span>
+      <div class="update-pane-actions">
+        <button id="update-pane-action" type="button">Check for updates</button>
+        <button id="update-pane-notes" type="button" class="quiet" hidden>Release notes</button>
+      </div>
+      <label class="tick setting-tick"><input id="update-auto" type="checkbox" checked><span>Automatically check for updates</span></label>
+    </section>
+    <div class="setting"><span class="setting-name">Torrent sources</span><output id="settings-sources-summary">Torrentio (28 sites)</output><button id="settings-sources" type="button">Configure</button></div>
+    <section class="settings-custom-sources" aria-labelledby="settings-custom-title">
+      <div class="sources-section-head">
+        <h3 id="settings-custom-title">Custom torrent websites</h3>
+        <button id="settings-sources-custom" type="button" class="quiet">Manage all</button>
+      </div>
+      <div class="settings-custom-add">
+        <input id="settings-custom-name" type="text" maxlength="80" placeholder="Name (optional)">
+        <input id="settings-custom-url" type="text" maxlength="2000" placeholder="https://example.com/search?q={query} or any site URL">
+        <button id="settings-custom-add-btn" type="button">Add</button>
+      </div>
+      <p id="settings-custom-error" class="problem" role="alert"></p>
+      <ul id="settings-custom-list" class="settings-custom-list"></ul>
+    </section>
+    <p id="settings-error" class="problem" role="alert"></p>
+    <div class="dialog-actions"><button type="button" id="settings-cancel">Cancel</button><button class="primary" type="submit">Save settings</button></div>
+  </form>
+</dialog>
+
+<dialog id="removal" aria-labelledby="removal-title">
+  <form method="dialog">
+    <h2 id="removal-title"></h2>
+    <label class="tick"><input id="removal-files" type="checkbox"><span id="removal-text"></span></label>
+    <p id="removal-note" class="muted">Unfinished files are always deleted.</p>
+    <div class="dialog-actions"><button type="button" id="removal-cancel">Cancel</button><button id="removal-ok" class="danger" type="button">Remove</button></div>
+  </form>
+</dialog>
+
+<dialog id="artwork" aria-labelledby="artwork-title">
+  <form id="artwork-form">
+    <h2 id="artwork-title">Change artwork</h2>
+    <div class="artwork-search"><label class="hidden" for="artwork-text">Name to look for</label><input id="artwork-text" type="text" maxlength="200"><button class="primary" type="submit">Search</button></div>
+    <p id="artwork-status" class="muted" role="status"></p>
+    <div id="artwork-choices" class="grid"></div>
+    <div class="dialog-actions"><button type="button" id="artwork-frame" class="quiet"></button><button type="button" id="artwork-cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="sources-dialog" aria-labelledby="sources-title">
+  <div class="sources-header">
+    <h2 id="sources-title">Torrent Sources</h2>
+    <div id="sources-tabs" role="tablist">
+      <button type="button" class="quiet" data-tab="torrentio" aria-pressed="true">Torrentio (28 sites)</button>
+      <button type="button" class="quiet" data-tab="soulseek" aria-pressed="false">Soulseek (Music P2P)</button>
+      <button type="button" class="quiet" data-tab="custom" aria-pressed="false">Custom Websites</button>
+    </div>
+  </div>
+
+  <div id="sources-pane-torrentio" class="sources-pane">
+    <label class="tick sources-enable"><input id="torrentio-enabled" type="checkbox"><span>Enable Torrentio<small>Queries selected torrent providers via torrentio.strem.fun for movies and TV episodes.</small></span></label>
+    <div class="sources-section-head">
+      <h3>Providers</h3>
+      <button type="button" id="torrentio-select-all" class="quiet">Select All</button>
+    </div>
+    <div id="torrentio-providers" class="provider-grid"></div>
+    <div class="sources-grid-2">
+      <label class="sources-field"><span>Sorting</span><select id="torrentio-sort"></select></label>
+      <label class="sources-field"><span>Max results per quality</span><input id="torrentio-limit" type="number" min="1" max="50" placeholder="All results"></label>
+      <label class="sources-field"><span>Minimum seeders</span><input id="torrentio-min-seeders" type="number" min="0" max="10000" placeholder="0 (show all)"></label>
+    </div>
+    <details class="sources-details">
+      <summary>Priority language</summary>
+      <div id="torrentio-languages" class="sources-check-grid"></div>
+    </details>
+    <details class="sources-details">
+      <summary>Exclude resolutions &amp; qualities</summary>
+      <div id="torrentio-qualities" class="sources-check-grid"></div>
+    </details>
+    <section class="debrid" aria-labelledby="debrid-title">
+      <div class="sources-section-head"><h3 id="debrid-title">Debrid service (optional)</h3></div>
+      <p class="muted">If you pay for one of these, versions it already has play straight from it. Every other version, and all downloads, still use BitTorrent. Torrentio receives your key to look them up.</p>
+      <ul id="debrid-list"></ul>
+      <p id="debrid-error" class="problem" role="alert"></p>
+      <p class="muted">Keys are encrypted on this PC and are not shown again. Nebula and the separate Media Swarm app each keep their own.</p>
+    </section>
+  </div>
+
+  <div id="sources-pane-soulseek" class="sources-pane" hidden>
+    <p class="muted sources-intro">Connect to the <strong>Soulseek</strong> peer-to-peer music network for huge North American &amp; worldwide FLAC and MP3 320 album coverage. Pick any new username and password — Soulseek creates your account automatically on first sign-in. Credentials are encrypted on this PC.</p>
+    <p id="soulseek-status" class="muted" role="status">Not connected</p>
+    <form id="soulseek-form" class="custom-source-form">
+      <input id="soulseek-user" type="text" maxlength="60" autocomplete="off" placeholder="Soulseek username">
+      <input id="soulseek-pass" type="password" maxlength="120" autocomplete="off" placeholder="Password">
+      <button type="submit" class="primary">Connect &amp; save</button>
+      <button type="button" id="soulseek-signout" class="quiet" hidden>Sign out</button>
+    </form>
+    <p id="soulseek-error" class="problem" role="alert"></p>
+  </div>
+
+  <div id="sources-pane-custom" class="sources-pane" hidden>
+    <p class="muted sources-intro">Add any website that lists torrents or magnet links. Paste a homepage URL (e.g. <code>https://nyaa.si</code>), a search URL with <code>{query}</code> (e.g. <code>https://1337x.to/search/{query}/1/</code>), a Stremio add-on (<code>manifest.json</code> or <code>stremio://</code>), Torznab/Jackett/Prowlarr, RSS feed, or JSON API.</p>
+    <form id="custom-source-form" class="custom-source-form">
+      <input id="custom-source-name" type="text" maxlength="80" placeholder="Name (optional)">
+      <input id="custom-source-url" type="text" maxlength="2000" placeholder="https://example.com/search?q={query} or any site URL">
+      <select id="custom-source-kind" aria-label="Source type">
+        <option value="auto">Auto-detect</option>
+        <option value="html">Website (HTML)</option>
+        <option value="stremio">Stremio Add-on</option>
+        <option value="rss">RSS Feed</option>
+        <option value="torznab">Torznab / Jackett</option>
+        <option value="json">JSON API</option>
+      </select>
+      <button type="submit" class="primary">Add website</button>
+    </form>
+    <p id="custom-source-error" class="problem" role="alert"></p>
+    <p id="custom-sources-empty" class="muted">No custom websites added yet.</p>
+    <ul id="custom-sources-list" class="custom-sources-list"></ul>
+  </div>
+
+  <div class="dialog-actions">
+    <button type="button" id="sources-close" class="primary">Done</button>
+  </div>
+</dialog>
+
+<dialog id="playlist-pick" aria-labelledby="playlist-pick-title">
+  <h2 id="playlist-pick-title">Add to playlist</h2>
+  <p id="playlist-pick-sub" class="muted"></p>
+  <form id="playlist-new-form" class="custom-source-form">
+    <input id="playlist-new-name" type="text" maxlength="80" placeholder="New playlist name">
+    <button type="submit" class="primary">Create &amp; add</button>
+  </form>
+  <p id="playlist-pick-empty" class="muted">No playlists yet — create one above.</p>
+  <ul id="playlist-pick-list" class="playlist-modal-list"></ul>
+  <div class="dialog-actions"><button type="button" id="playlist-pick-cancel">Cancel</button></div>
+</dialog>
+
+<dialog id="playlist-view" aria-labelledby="playlist-view-title">
+  <div class="sources-header">
+    <div><h2 id="playlist-view-title"></h2><p id="playlist-view-sub" class="muted"></p></div>
+    <div class="title-actions" style="margin:0"><button type="button" id="playlist-view-play" class="primary">Play</button><button type="button" id="playlist-view-next">Play next</button><button type="button" id="playlist-view-queue">+ Now playing</button><button type="button" id="playlist-view-delete" class="quiet">Delete</button></div>
+  </div>
+  <p id="playlist-view-empty" class="muted">This playlist is empty.</p>
+  <ul id="playlist-view-tracks" class="playlist-track-list"></ul>
+  <div class="dialog-actions"><button type="button" id="playlist-view-close" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="queue-drawer" aria-labelledby="queue-drawer-title">
+  <div class="sources-header">
+    <div><h2 id="queue-drawer-title">Now Playing Queue</h2><p id="queue-drawer-sub" class="muted"></p></div>
+    <button type="button" id="queue-save-playlist" class="quiet">Save as playlist</button>
+  </div>
+  <ul id="queue-drawer-list" class="playlist-track-list"></ul>
+  <div class="dialog-actions"><button type="button" id="queue-drawer-close" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="tv-dialog" aria-labelledby="tv-dialog-title">
+  <h2 id="tv-dialog-title">Play on a TV</h2>
+  <ul id="tv-list" class="tv-list"></ul>
+  <p id="tv-status" class="muted" role="status"></p>
+  <div class="dialog-actions"><button type="button" id="tv-again" class="quiet">Look again</button><button type="button" id="tv-cancel">Cancel</button></div>
+</dialog>
+
+<div id="drop" class="drop" hidden><p>Drop the .torrent file to see what is inside</p></div>
+<div id="notice" class="notice" role="alert" hidden><p></p><button class="quiet">Dismiss</button></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

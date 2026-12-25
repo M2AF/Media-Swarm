@@ -1,0 +1,9 @@
+{
+  "name": "webrtc-polyfill",
+  "version": "1.2.2",
+  "description": "Stands in for WebTorrent's native WebRTC module. Media Swarm uses TCP, uTP and web seeds only.",
+  "type": "module",
+  "exports": "./index.js",
+  "license": "AGPL-3.0-or-later",
+  "private": true
+}

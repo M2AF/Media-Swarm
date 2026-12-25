@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MediaSwarm" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/ms_plum</item>
+        <item name="android:statusBarColor">@color/ms_plum</item>
+        <item name="android:navigationBarColor">@color/ms_plum</item>
+        <item name="android:colorPrimary">@color/ms_orchid</item>
+        <item name="android:colorAccent">@color/ms_orchid</item>
+    </style>
+    <color name="ms_plum">#1B1230</color>
+    <color name="ms_orchid">#A874FF</color>
+</resources>

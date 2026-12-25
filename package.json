@@ -1,0 +1,22 @@
+{
+  "name": "media-swarm",
+  "productName": "Media Swarm",
+  "version": "1.0.0",
+  "description": "Stream, download and organize films, TV shows and music on Windows and Android.",
+  "type": "module",
+  "main": "standalone/media-swarm/main.mjs",
+  "scripts": {
+    "start": "electron standalone/media-swarm/main.mjs",
+    "test": "node --test standalone/media-swarm/updater.test.mjs apps/media-swarm/addon.test.mjs apps/media-swarm/windows-defaults.test.mjs apps/media-swarm/engine/*.test.mjs apps/media-swarm/library/library.test.mjs apps/stremio-addons/addons.test.mjs"
+  },
+  "dependencies": {
+    "slsk-client": "^2.0.2",
+    "webtorrent": "3.0.21"
+  },
+  "devDependencies": {
+    "electron": "^45.3.4"
+  },
+  "overrides": {
+    "webrtc-polyfill": "file:apps/media-swarm/no-webrtc"
+  }
+}

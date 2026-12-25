@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1b1230">
+  <title>Media Swarm</title>
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <header class="app-bar">
+    <div class="brand">
+      <img src="logo-moving.svg" alt="" width="28" height="28">
+      <span>Media Swarm</span>
+    </div>
+    <button id="open-settings" type="button" class="icon-pill" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 15.5 12 3.5 3.5 0 0 0 12 8.5Zm8.4 2.5-1.7-.4a6.8 6.8 0 0 0-.6-1.5l.9-1.5a.8.8 0 0 0-.1-1l-1.5-1.5a.8.8 0 0 0-1-.1l-1.5.9a6.8 6.8 0 0 0-1.5-.6l-.4-1.7a.8.8 0 0 0-.8-.6h-2.1a.8.8 0 0 0-.8.6l-.4 1.7a6.8 6.8 0 0 0-1.5.6l-1.5-.9a.8.8 0 0 0-1 .1L3.1 6.6a.8.8 0 0 0-.1 1l.9 1.5a6.8 6.8 0 0 0-.6 1.5l-1.7.4a.8.8 0 0 0-.6.8v2.1a.8.8 0 0 0 .6.8l1.7.4a6.8 6.8 0 0 0 .6 1.5l-.9 1.5a.8.8 0 0 0 .1 1l1.5 1.5a.8.8 0 0 0 1 .1l1.5-.9a6.8 6.8 0 0 0 1.5.6l.4 1.7a.8.8 0 0 0 .8.6h2.1a.8.8 0 0 0 .8-.6l.4-1.7a6.8 6.8 0 0 0 1.5-.6l1.5.9a.8.8 0 0 0 1-.1l1.5-1.5a.8.8 0 0 0 .1-1l-.9-1.5a6.8 6.8 0 0 0 .6-1.5l1.7-.4a.8.8 0 0 0 .6-.8v-2.1a.8.8 0 0 0-.6-.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <div id="toast" class="toast" role="status" hidden><span></span><button type="button" id="toast-close">✕</button></div>
+
+  <!-- DISCOVER -->
+  <main id="tab-discover" class="tab-view">
+    <form id="search-form" class="search-bar">
+      <input id="search-input" type="search" placeholder="Search films, TV, music or magnet..." autocomplete="off" spellcheck="false">
+      <button id="search-clear" type="button" class="ghost-btn" hidden>✕</button>
+      <button type="submit" class="primary-btn">Go</button>
+    </form>
+    <div id="discover-chips" class="chip-row" role="tablist"></div>
+    <div id="discover-filters" class="filter-row">
+      <select id="filter-sort" aria-label="Sort">
+        <option value="top">Popular</option>
+        <option value="year">New</option>
+        <option value="imdbRating">Featured</option>
+      </select>
+      <select id="filter-genre" aria-label="Genre"></select>
+    </div>
+    <p id="discover-status" class="status-line" hidden></p>
+    <div id="discover-content"></div>
+  </main>
+
+  <!-- LIBRARY -->
+  <main id="tab-library" class="tab-view" hidden>
+    <div id="library-chips" class="chip-row"></div>
+    <div id="library-recent" hidden>
+      <h3 class="shelf-title">Recently streamed</h3>
+      <div id="library-recent-list" class="horiz-list"></div>
+    </div>
+    <div id="library-watchlist" hidden>
+      <h3 class="shelf-title">Watchlist</h3>
+      <div id="library-watchlist-grid" class="poster-grid"></div>
+    </div>
+    <div id="library-files"></div>
+  </main>
+
+  <!-- DOWNLOADS -->
+  <main id="tab-downloads" class="tab-view" hidden>
+    <form id="magnet-form" class="search-bar">
+      <input id="magnet-input" type="text" placeholder="Paste magnet:? link..." autocomplete="off" spellcheck="false">
+      <button type="submit" class="primary-btn">Add</button>
+      <button id="pick-torrent" type="button" class="ghost-btn">.torrent</button>
+      <input id="torrent-file-input" type="file" accept=".torrent,application/x-bittorrent" hidden>
+    </form>
+    <p id="downloads-empty" class="empty-box">No active downloads yet. Tap Play or Download on any movie, show, or album.</p>
+    <ul id="downloads-list" class="dl-list"></ul>
+  </main>
+
+  <!-- SOURCES & ADD-ONS -->
+  <main id="tab-sources" class="tab-view" hidden>
+    <div class="sub-tabs" id="sources-subtabs">
+      <button type="button" data-sub="torrentio" class="active">Torrentio (28)</button>
+      <button type="button" data-sub="custom">Custom Sites</button>
+      <button type="button" data-sub="addons">Stremio Add-ons</button>
+    </div>
+
+    <section id="sub-torrentio" class="sub-pane">
+      <label class="toggle-row"><input id="tio-enabled" type="checkbox"><span><strong>Enable Torrentio</strong><small>28 torrent providers for movies &amp; TV</small></span></label>
+      <div class="inline-controls">
+        <label><span>Sort</span><select id="tio-sort"><option value="quality">Quality + seeders</option><option value="qualitysize">Quality + size</option><option value="seeders">Seeders</option><option value="size">Size</option></select></label>
+        <label><span>Min seeders</span><input id="tio-min-seeders" type="number" min="0" max="10000" placeholder="0"></label>
+      </div>
+      <div class="section-head"><h4>Providers</h4><button type="button" id="tio-toggle-all" class="link-btn">Select all</button></div>
+      <div id="tio-providers" class="provider-chips"></div>
+      <div class="section-head"><h4>Debrid (optional)</h4></div>
+      <div class="inline-controls">
+        <select id="debrid-service">
+          <option value="">None (BitTorrent)</option>
+          <option value="realdebrid">Real-Debrid</option>
+          <option value="torbox">TorBox</option>
+          <option value="alldebrid">AllDebrid</option>
+          <option value="premiumize">Premiumize</option>
+        </select>
+        <input id="debrid-key" type="password" placeholder="API key">
+      </div>
+      <button type="button" id="save-tio" class="primary-btn full-btn">Save Torrentio &amp; Debrid</button>
+    </section>
+
+    <section id="sub-custom" class="sub-pane" hidden>
+      <p class="muted small">Add any torrent site URL (with <code>{query}</code> or homepage), Torznab, RSS, or JSON API.</p>
+      <form id="custom-form" class="stack-form">
+        <input id="custom-name" type="text" placeholder="Site name (optional)">
+        <input id="custom-url" type="url" placeholder="https://example.com/search?q={query}" required>
+        <button type="submit" class="primary-btn">Add website</button>
+      </form>
+      <ul id="custom-list" class="simple-list"></ul>
+    </section>
+
+    <section id="sub-addons" class="sub-pane" hidden>
+      <p class="muted small">Install any Stremio add-on by pasting its <code>manifest.json</code> or <code>stremio://</code> URL.</p>
+      <form id="addon-form" class="stack-form">
+        <input id="addon-url" type="text" placeholder="https://.../manifest.json" required>
+        <button type="submit" class="primary-btn">Install add-on</button>
+      </form>
+      <ul id="addon-list" class="simple-list"></ul>
+    </section>
+  </main>
+
+  <!-- DETAIL SHEET (Title / Album) -->
+  <section id="detail-sheet" class="sheet" hidden>
+    <div class="sheet-bar">
+      <button id="detail-back" type="button" class="ghost-btn">← Back</button>
+      <span id="detail-bar-title" class="sheet-bar-title"></span>
+      <button id="detail-watchlist" type="button" class="ghost-btn">+ List</button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-hero">
+        <div id="detail-art" class="detail-art"></div>
+        <div class="detail-meta">
+          <h2 id="detail-title"></h2>
+          <p id="detail-sub" class="muted small"></p>
+          <p id="detail-overview" class="detail-overview"></p>
+          <div class="detail-actions">
+            <button id="detail-play" type="button" class="primary-btn" hidden>Play</button>
+            <button id="detail-download" type="button" class="ghost-btn" hidden>Download</button>
+          </div>
+        </div>
+      </div>
+      <div id="detail-seasons" class="chip-row" hidden></div>
+      <p id="detail-status" class="status-line" hidden></p>
+      <div id="detail-versions"></div>
+      <div id="detail-tracks"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS SHEET -->
+  <section id="settings-sheet" class="sheet" hidden>
+    <div class="sheet-bar">
+      <button id="settings-close" type="button" class="ghost-btn">← Back</button>
+      <span class="sheet-bar-title">Settings</span>
+      <span></span>
+    </div>
+    <div class="detail-body">
+      <div class="setting-card">
+        <label class="toggle-row"><input id="set-delete-stream" type="checkbox" checked><span><strong>Auto-delete streamed files</strong><small>Play streams and cleans up when you close the player; Download keeps files.</small></span></label>
+        <label class="toggle-row"><input id="set-save-torrent" type="checkbox" checked><span><strong>Save .torrent files</strong><small>Keep copies in the Torrent Files folder for seeding.</small></span></label>
+        <div class="inline-controls">
+          <label><span>Max Down (MB/s)</span><input id="set-dl-limit" type="number" min="0" step="0.5" placeholder="No limit"></label>
+          <label><span>Max Up (MB/s)</span><input id="set-ul-limit" type="number" min="0" step="0.5" placeholder="No limit"></label>
+        </div>
+        <p class="muted small" id="set-storage-path"></p>
+        <button type="button" id="save-settings" class="primary-btn full-btn">Save settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULLSCREEN MOBILE PLAYER -->
+  <div id="player" class="player" hidden>
+    <video id="video" playsinline preload="auto" crossorigin="anonymous"></video>
+    <canvas id="visualizer" class="visualizer" hidden></canvas>
+    <div id="player-music" class="player-music" hidden>
+      <img id="music-cover" alt="" hidden>
+      <img id="music-logo" src="logo-moving.svg" alt="">
+      <p id="music-name"></p>
+    </div>
+    <div id="player-wait" class="player-wait" hidden>
+      <img src="logo-moving.svg" alt="">
+      <p id="player-wait-text">Buffering...</p>
+    </div>
+
+    <div class="player-top">
+      <button id="player-back" type="button" class="ghost-btn">← Back</button>
+      <h2 id="player-title"></h2>
+      <span id="player-stats" class="muted small"></span>
+    </div>
+
+    <div class="player-bottom">
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <div class="player-row">
+        <div class="transport">
+          <button id="play-prev" type="button" class="icon-btn" aria-label="Previous" hidden>
+            <svg viewBox="0 0 32 32"><defs><linearGradient id="mg-prev" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D4AEFF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><rect x="6" y="7" width="3.5" height="18" rx="1.75" fill="url(#mg-prev)"/><path d="M24.5 7.5 L12 14.8 Q10.5 16 12 17.2 L24.5 24.5 Q26.5 25.6 26.5 23.3 L26.5 8.7 Q26.5 6.4 24.5 7.5 Z" fill="url(#mg-prev)"/><circle cx="21" cy="14" r="1.2" fill="#F5EBFF"/></svg>
+          </button>
+          <button id="play-toggle" type="button" class="icon-btn icon-btn-play" aria-label="Play or Pause">
+            <img class="icon-play" src="logo-moving.svg" alt="" hidden>
+            <svg class="icon-pause" viewBox="0 0 32 32"><defs><linearGradient id="mg-pause" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DEC2FF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><rect x="7" y="6" width="6.5" height="20" rx="3" fill="url(#mg-pause)"/><rect x="18.5" y="6" width="6.5" height="20" rx="3" fill="url(#mg-pause)"/><circle cx="10.2" cy="11.5" r="1.2" fill="#F5EBFF"/><circle cx="21.8" cy="18.5" r="1.1" fill="#F5EBFF"/></svg>
+          </button>
+          <button id="play-stop" type="button" class="icon-btn" aria-label="Stop">
+            <svg viewBox="0 0 32 32"><defs><linearGradient id="mg-stop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D4AEFF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><rect x="7" y="7" width="18" height="18" rx="4.5" fill="url(#mg-stop)"/><circle cx="12.5" cy="12.5" r="1.2" fill="#F5EBFF"/></svg>
+          </button>
+          <button id="play-next" type="button" class="icon-btn" aria-label="Next" hidden>
+            <svg viewBox="0 0 32 32"><defs><linearGradient id="mg-next" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D4AEFF"/><stop offset="100%" stop-color="#7B3FE4"/></linearGradient></defs><path d="M7.5 7.5 L20 14.8 Q21.5 16 20 17.2 L7.5 24.5 Q5.5 25.6 5.5 23.3 L5.5 8.7 Q5.5 6.4 7.5 7.5 Z" fill="url(#mg-next)"/><rect x="22.5" y="7" width="3.5" height="18" rx="1.75" fill="url(#mg-next)"/><circle cx="11" cy="14" r="1.2" fill="#F5EBFF"/></svg>
+          </button>
+        </div>
+        <span id="clock" class="clock">0:00</span>
+        <div class="extras">
+          <button id="viz-toggle" type="button" class="icon-btn viz-btn" hidden>
+            <svg viewBox="0 0 32 32"><rect x="5" y="15" width="3.5" height="10" rx="1.75" fill="#C89BFF"/><rect x="11" y="9" width="3.5" height="16" rx="1.75" fill="#A862FF"/><rect x="17" y="12" width="3.5" height="13" rx="1.75" fill="#C89BFF"/><rect x="23" y="7" width="3.5" height="18" rx="1.75" fill="#A862FF"/></svg>
+            <span id="viz-label">Neon Warp</span>
+          </button>
+          <select id="play-speed" aria-label="Speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          <button id="play-full" type="button" class="icon-btn" aria-label="Fullscreen">
+            <svg viewBox="0 0 32 32"><path d="M6 12 V7.5 Q6 6 7.5 6 H12 M20 6 H24.5 Q26 6 26 7.5 V12 M26 20 V24.5 Q26 26 24.5 26 H20 M12 26 H7.5 Q6 26 6 24.5 V20" fill="none" stroke="#D4AEFF" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16" r="1.3" fill="#F5EBFF"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="viz-sliders" class="viz-sliders" hidden>
+        <label><span>Sens</span><input id="viz-sens" type="range" min="0.2" max="2" step="0.05" value="0.75"></label>
+        <label><span>Glow</span><input id="viz-glow" type="range" min="0" max="1" step="0.05" value="0.45"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" role="tablist">
+    <button type="button" data-tab="discover" class="active"><span>Discover</span></button>
+    <button type="button" data-tab="library"><span>Library</span></button>
+    <button type="button" data-tab="downloads"><span id="nav-dl-label">Downloads</span></button>
+    <button type="button" data-tab="sources"><span>Sources</span></button>
+  </nav>
+
+  <script type="module" src="mobile-app.js"></script>
+</body>
+</html>

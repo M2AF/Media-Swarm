@@ -1,0 +1,42 @@
+{
+"films": [
+{"imdb":"tt1254207","title":"Big Buck Bunny","year":2008,"minutes":10,"genres":["animation","comedy"],"by":"Blender Foundation","licence":"CC BY 3.0","archive":["BigBuckBunnyFULLHD60FPS"],"torrents":[{"name":"big-buck-bunny","height":1080}]},
+{"imdb":"tt1727587","title":"Sintel","year":2010,"minutes":15,"genres":["animation","adventure"],"by":"Blender Foundation","licence":"CC BY 3.0","archive":["Sintel"],"torrents":[{"name":"sintel","height":546}]},
+{"imdb":"tt2285752","title":"Tears of Steel","year":2012,"minutes":12,"genres":["science fiction"],"by":"Blender Foundation","licence":"CC BY 3.0","archive":["Tears-of-Steel"],"torrents":[{"name":"tears-of-steel","height":800}]},
+{"imdb":"tt4957236","title":"Cosmos Laundromat","year":2015,"minutes":12,"genres":["animation"],"by":"Blender Foundation","licence":"CC BY 4.0","archive":["CosmosLaundromatFirstCycle"],"torrents":[{"name":"cosmos-laundromat","height":804}]},
+{"imdb":"tt0807840","title":"Elephants Dream","year":2006,"minutes":11,"genres":["animation","science fiction"],"by":"Blender Foundation","licence":"CC BY 2.5","archive":["ElephantsDream"]},
+{"imdb":"tt1172203","title":"Sita Sings the Blues","year":2008,"minutes":82,"genres":["animation","musical","romance"],"by":"Nina Paley","licence":"CC0","archive":["Sita_Sings_the_Blues"]},
+{"imdb":"tt8328612","title":"Seder-Masochism","year":2018,"minutes":78,"genres":["animation","musical"],"by":"Nina Paley","licence":"CC0","archive":["sedermasochism"]},
+{"imdb":"tt1397511","title":"RiP!: A Remix Manifesto","year":2008,"minutes":86,"genres":["documentary"],"by":"Brett Gaylor","licence":"CC BY-NC 3.0","archive":["rip_a_remix_manifesto"]},
+{"imdb":"tt1782451","title":"Good Copy Bad Copy","year":2007,"minutes":59,"genres":["documentary"],"by":"Andreas Johnsen, Ralf Christensen and Henrik Moltke","licence":"CC BY-NC 3.0","archive":["Good_Copy_Bad_Copy-film"]},
+{"title":"Valkaama","year":2010,"minutes":93,"genres":[],"by":"Tim Baumann","licence":"CC BY-SA","archive":["valkaama"]},
+{"imdb":"tt2523692","title":"Decay","year":2012,"minutes":76,"genres":["horror","science fiction"],"by":"Luke Thompson","licence":"CC BY-NC 3.0","archive":["Decay2012-TheLhcZombieFilmfullFilm"]},
+{"imdb":"tt0472566","title":"Star Wreck: In the Pirkinning","year":2005,"minutes":103,"genres":["science fiction","comedy"],"by":"Energia Productions","licence":"CC BY-SA","archive":["StarWreckInThePirkining"]}
+],
+"classics": [
+{"imdb":"tt0056923","title":"Charade","year":1963,"minutes":113,"fame":46,"genres":["comedy","crime","romance"],"archive":["charade-1963-cary-grant-audrey-hepburn-walter-matthau-1080p-reup","charade-1963-cary-grant-audrey-hepburn-comedy-mystery-romance-thriller-full-movie"]}
+],
+"shows": [
+{"imdb":"tt0055662","title":"The Beverly Hillbillies","year":1962,"find":"Beverly Hillbillies"},
+{"imdb":"tt0052451","title":"Bonanza","year":1959,"find":"Bonanza"},
+{"imdb":"tt0043194","title":"Dragnet","year":1951,"until":1959,"find":"Dragnet"},
+{"imdb":"tt0041038","title":"The Lone Ranger","year":1949,"until":1957,"find":"Lone Ranger"},
+{"imdb":"tt0046642","title":"Sherlock Holmes","year":1954,"from":1954,"until":1955,"find":"Sherlock Holmes"},
+{"imdb":"tt0325639","title":"The Jack Benny Program","year":1950,"until":1965,"find":"Jack Benny Program"},
+{"imdb":"tt0042111","title":"The George Burns and Gracie Allen Show","year":1950,"until":1958,"find":"Burns and Allen"},
+{"imdb":"tt0044230","title":"The Adventures of Ozzie and Harriet","year":1952,"until":1966,"find":"Ozzie and Harriet"},
+{"imdb":"tt0052442","title":"One Step Beyond","year":1959,"until":1961,"find":"One Step Beyond"},
+{"imdb":"tt0056780","title":"Petticoat Junction","year":1963,"until":1970,"find":"Petticoat Junction"},
+{"imdb":"tt0050010","title":"Decoy","year":1957,"until":1959,"find":"Decoy"},
+{"imdb":"tt0042139","title":"Racket Squad","year":1951,"until":1953,"find":"Racket Squad"},
+{"title":"Mr. and Mrs. North","year":1952,"until":1954,"find":"Mr. and Mrs. North"},
+{"imdb":"tt0045447","title":"Topper","year":1953,"until":1955,"find":"Topper"},
+{"imdb":"tt0045407","title":"Life with Elizabeth","year":1953,"until":1955,"find":"Life with Elizabeth"},
+{"imdb":"tt0140738","title":"Flash Gordon","year":1954,"from":1953,"until":1955,"find":"Flash Gordon"},
+{"imdb":"tt1748166","title":"Pioneer One","year":2010,"licence":"Creative Commons","archive":["pioneer-one"]}
+],
+"doubtful": [
+{"imdb":"tt0035836","title":"Education for Death","why":"Disney; its status is disputed"},
+{"imdb":"tt0028100","title":"The Phantom Ship","why":"a British film whose American copyright may have been restored"}
+]
+}

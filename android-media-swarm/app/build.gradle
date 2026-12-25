@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Reuse existing release signing keystore from ../android/keystore.properties if present.
+def signingProps = new Properties()
+def signingFile = rootProject.file('../android/keystore.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+
+android {
+    namespace 'com.mancave.mediaswarm'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.mancave.mediaswarm'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile rootProject.file('../android/' + signingProps['storeFile'])
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'org.libtorrent4j:libtorrent4j:2.1.0-34'
+    implementation 'org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-34'
+    implementation 'org.libtorrent4j:libtorrent4j-android-arm:2.1.0-34'
+    implementation 'org.libtorrent4j:libtorrent4j-android-x86_64:2.1.0-34'
+}

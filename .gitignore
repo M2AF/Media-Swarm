@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+android-media-swarm/local.properties
+android-media-swarm/.gradle/
+android-media-swarm/build/
+android-media-swarm/app/build/
+*.keystore
+*.jks
